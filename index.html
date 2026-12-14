@@ -1,0 +1,702 @@
+<!doctype html>
+<!--
+  ============================================================
+  EDIT HERE CONFIG
+  Name: Ladybird
+  Date: 22 December
+  Sign-off: Best wishes by Hafiz
+  Concept: "A Classic Film for Ladybird" — a vintage cinema
+  premiere. To change the name, date or sign-off, edit the
+  CONFIG object in the script at the bottom.
+  ============================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>A Classic Film for Ladybird</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f6f0e1; --paper-2:#ece1c9; --card:#fffdf4;
+    --ink:#2a251c; --ink-soft:#665d4a; --charcoal:#23201a;
+    --gold:#a8823c; --gold-soft:#c9a961; --gold-pale:#e4cf96; --line:#d8c9a3;
+    --bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Jost",system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(1100px 700px at 50% -10%, #fffaf0 0%, rgba(255,250,240,0) 60%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    min-height:100dvh; overflow-x:hidden;
+  }
+  .strip{position:fixed;top:0;bottom:0;width:26px;background-color:var(--charcoal);z-index:4;pointer-events:none;
+    background-image:radial-gradient(circle at 50% 50%, var(--paper) 0 5px, transparent 6px);
+    background-size:26px 44px;background-position:center 10px;background-repeat:repeat-y}
+  .strip.left{left:0}.strip.right{right:0}
+  @media (max-width:560px){.strip{width:16px;background-size:16px 36px;background-image:radial-gradient(circle at 50% 50%, var(--paper) 0 3.5px, transparent 4.5px)}}
+  .music-btn{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));right:42px;z-index:20;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    color:var(--gold);font-size:1.05rem;cursor:pointer;display:grid;place-items:center;
+    box-shadow:0 4px 14px rgba(90,70,30,.12)}
+  @media (max-width:560px){.music-btn{right:28px}}
+  .music-btn.playing{background:var(--gold);color:#fff;border-color:var(--gold)}
+  main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:0 44px}
+  @media (max-width:560px){main{padding:0 30px}}
+  .scene{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:72px 0 calc(112px + var(--bottom))}
+  .scene.active{display:flex;animation:rise .7s cubic-bezier(.22,.8,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.scene.active{animation:none}}
+  .act{font-size:.72rem;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;padding-left:.38em}
+  h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+  h1{font-size:clamp(2.6rem,9vw,4.4rem)} h2{font-size:clamp(2rem,7.5vw,3.2rem)}
+  .italic{font-style:italic;font-weight:500}
+  .hint{font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft);margin-top:22px;padding-left:.26em}
+
+  /* Scene 1 ticket */
+  .ticket{position:relative;width:min(600px,100%);margin-top:34px;cursor:pointer;background:none;border:none;
+    padding:0;font:inherit;color:inherit;display:block;text-align:left;
+    filter:drop-shadow(0 26px 40px rgba(90,70,30,.22));transition:transform .45s ease}
+  .ticket:hover,.ticket:focus-visible{transform:translateY(-4px) rotate(-.4deg)}
+  .ticket-body{display:grid;grid-template-columns:1fr 118px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+  .ticket-body::before{content:"";position:absolute;inset:8px;border:1px solid rgba(168,130,60,.35);pointer-events:none}
+  .ticket-main{padding:clamp(24px,6vw,40px) clamp(20px,5vw,36px);display:block}
+  .presents{font-size:.68rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);display:block}
+  .film-title{font-family:"Cinzel",serif;font-weight:700;font-size:clamp(1.5rem,6vw,2.3rem);line-height:1.18;margin:12px 0 4px;display:block}
+  .starring{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(1.25rem,5vw,1.7rem);color:var(--ink-soft);display:block}
+  .showtime{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase}
+  .showtime b{color:var(--gold);font-weight:600}
+  .ticket-stub{border-left:2px dashed var(--gold-soft);background:linear-gradient(180deg,#f8f2de,#f1e5c6);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 8px;text-align:center}
+  .admit{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.14em;font-size:1.02rem;line-height:1.5}
+  .seat{font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft);line-height:1.9}
+  .tstar{color:var(--gold);font-size:1.1rem}
+  .stamp-admitted{position:absolute;right:96px;bottom:22px;z-index:3;pointer-events:none;
+    font-family:"Cinzel",serif;font-weight:700;letter-spacing:.22em;font-size:.95rem;color:var(--gold);
+    border:2.5px solid var(--gold);border-radius:6px;padding:6px 12px 6px 16px;
+    transform:rotate(-11deg) scale(2.2);opacity:0;transition:all .4s cubic-bezier(.2,.9,.3,1.25);
+    background:rgba(255,253,244,.65)}
+  .ticket.entered .stamp-admitted{opacity:1;transform:rotate(-11deg) scale(1)}
+  @media (max-width:480px){.ticket-body{grid-template-columns:1fr 92px}.stamp-admitted{right:78px}}
+
+  /* Scene 2 countdown */
+  .leader{position:relative;width:min(380px,86vw);aspect-ratio:1;margin-top:32px;border-radius:50%;
+    background:radial-gradient(circle,#fffdf4 0 58%,#f3ead2 59% 100%);border:2px solid var(--ink);
+    box-shadow:0 26px 52px rgba(90,70,30,.2), inset 0 0 0 10px var(--card), inset 0 0 0 11px var(--line);
+    cursor:pointer;padding:0;font:inherit;color:inherit;display:block;overflow:hidden}
+  .leader::before,.leader::after{content:"";position:absolute;background:rgba(42,37,28,.55);z-index:1}
+  .leader::before{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%)}
+  .leader::after{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%)}
+  .leader .ring{position:absolute;inset:13%;border:1.5px solid rgba(42,37,28,.6);border-radius:50%;z-index:1}
+  .leader .sweep{position:absolute;inset:0;z-index:2;border-radius:50%;opacity:0;
+    background:conic-gradient(from 0deg, rgba(168,130,60,.34) 0deg, rgba(168,130,60,0) 70deg, transparent 360deg)}
+  .leader.counting .sweep{opacity:1;animation:sweep 1s linear infinite}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  .leader .num{position:absolute;inset:0;z-index:3;display:grid;place-items:center;
+    font-family:"Cinzel",serif;font-weight:700;font-size:clamp(6rem,26vw,9.5rem);color:var(--ink)}
+  .leader .num.pop{animation:pop .5s ease both}
+  @keyframes pop{from{transform:scale(1.22);opacity:.35}to{transform:scale(1);opacity:1}}
+  .leader-word{position:absolute;left:0;right:0;bottom:15%;z-index:3;text-align:center;
+    font-size:.66rem;letter-spacing:.4em;text-transform:uppercase;color:var(--ink-soft);padding-left:.4em}
+  @media (prefers-reduced-motion:reduce){.leader.counting .sweep{animation:none}.leader .num.pop{animation:none}}
+
+  /* Scene 3 frames */
+  .reel{width:min(620px,100%);margin-top:30px;background:var(--charcoal);padding:16px 14px;box-shadow:0 26px 52px rgba(42,37,28,.3)}
+  .holes{height:14px;margin:0 2px;background-image:radial-gradient(circle at 50% 50%, var(--paper) 0 4px, transparent 5px);
+    background-size:34px 14px;background-repeat:repeat-x;background-position:center}
+  .frames{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  @media (max-width:480px){.frames{gap:9px}}
+  .frame-btn{position:relative;border:1px solid rgba(228,207,150,.5);background:#f3ead2;cursor:pointer;padding:0;
+    overflow:hidden;font:inherit;color:inherit;aspect-ratio:4/3;display:block;width:100%;transition:transform .3s ease, box-shadow .3s ease}
+  .frame-btn:hover,.frame-btn:focus-visible{transform:translateY(-3px)}
+  .frame-btn svg{width:100%;height:100%;display:block}
+  .f-label{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 8px;text-align:center;
+    font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink);
+    background:linear-gradient(180deg,rgba(255,253,244,0),rgba(255,253,244,.94) 55%)}
+  .frame-btn.seen{box-shadow:inset 0 0 0 3px var(--gold)}
+  .frame-btn.seen .f-label{color:var(--gold)}
+  .subtitle{min-height:74px;margin-top:22px;width:min(620px,100%);display:flex;align-items:center;justify-content:center}
+  .subtitle p{margin:0;background:var(--charcoal);color:#f6f0e1;font-family:"Cormorant Garamond",serif;
+    font-style:italic;font-weight:600;font-size:clamp(1.2rem,5vw,1.55rem);line-height:1.35;padding:14px 24px;max-width:100%}
+  .subtitle p.swap{animation:rise .45s ease both}
+
+  /* Scene 4 screen */
+  .screen-wrap{width:min(640px,100%);margin-top:30px}
+  .marquee{display:flex;justify-content:space-between;padding:0 6px 10px}
+  .marquee i{width:9px;height:9px;border-radius:50%;background:var(--gold-pale);border:1px solid var(--gold-soft);
+    box-shadow:0 0 8px rgba(201,169,97,.75);animation:bulb 1.6s ease-in-out infinite alternate}
+  .marquee i:nth-child(even){animation-delay:.8s}
+  @keyframes bulb{from{opacity:.45}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.marquee i{animation:none}}
+  .screen{position:relative;overflow:hidden;background:var(--charcoal);cursor:pointer;border:6px solid var(--charcoal);
+    outline:1px solid var(--gold-soft);box-shadow:0 30px 56px rgba(42,37,28,.35);padding:0;width:100%;display:block;font:inherit}
+  .screen img{width:100%;aspect-ratio:4/3.4;object-fit:cover;object-position:32% 18%;display:block}
+  .curtain{position:absolute;top:0;bottom:0;width:52%;z-index:3;pointer-events:none;
+    background:repeating-linear-gradient(90deg,#2e2a20 0 16px,#3d3627 16px 30px,#23201a 30px 44px);
+    transition:transform 1.5s cubic-bezier(.6,.05,.25,1)}
+  .curtain::after{content:"";position:absolute;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--gold-soft),var(--gold))}
+  .curtain.left{left:0}.curtain.left::after{right:0}
+  .curtain.right{right:0}.curtain.right::after{left:0}
+  .screen.open .curtain.left{transform:translateX(-94%)}
+  .screen.open .curtain.right{transform:translateX(94%)}
+  .screen-caption{position:absolute;left:0;right:0;bottom:0;z-index:4;text-align:center;
+    font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;
+    font-size:clamp(1.15rem,4.8vw,1.6rem);color:#f6f0e1;
+    background:linear-gradient(180deg,rgba(35,32,26,0),rgba(35,32,26,.88) 55%);
+    padding:34px 16px 14px;opacity:0;transition:opacity .8s ease .9s}
+  .screen.open .screen-caption{opacity:1}
+  .now-showing{margin-top:18px;font-family:"Cinzel",serif;font-weight:600;letter-spacing:.3em;
+    text-transform:uppercase;font-size:.82rem;color:var(--gold);padding-left:.3em}
+
+  /* Scene 5 intermission */
+  .popcorn-btn{background:none;border:none;cursor:pointer;padding:0;margin-top:26px;font:inherit;color:inherit;display:block;position:relative}
+  .popcorn-btn svg{width:min(250px,62vw);height:auto;display:block;filter:drop-shadow(0 22px 34px rgba(90,70,30,.25));transition:transform .3s ease}
+  .popcorn-btn:hover svg,.popcorn-btn:focus-visible svg{transform:translateY(-4px) rotate(-1deg)}
+  .popcorn-btn.shake svg{animation:shake .5s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:rotate(-3deg)}55%{transform:rotate(3deg)}80%{transform:rotate(-1.5deg)}}
+  .kernel{position:absolute;left:50%;top:6%;width:16px;height:16px;border-radius:55% 45% 60% 40%;
+    background:radial-gradient(circle at 35% 35%,#fffdf4,#e4cf96);border:1px solid var(--gold-soft);pointer-events:none;z-index:5}
+  .inter-card{margin-top:26px;width:min(560px,100%);background:var(--card);border:1px solid var(--line);
+    box-shadow:0 20px 42px rgba(90,70,30,.16);padding:clamp(22px,5vw,34px);position:relative}
+  .inter-card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(168,130,60,.3);pointer-events:none}
+  .notice{font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+  .inter-card .wish{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(1.35rem,5.6vw,1.8rem);line-height:1.35;margin:0}
+  .inter-card .wish.swap{animation:rise .45s ease both}
+
+  /* Scene 6 credits */
+  .credits{margin-top:30px;width:min(580px,100%);background:var(--charcoal);color:#f6f0e1;
+    padding:clamp(30px,7vw,48px) clamp(22px,6vw,44px);position:relative;overflow:hidden;
+    box-shadow:0 30px 56px rgba(42,37,28,.35);outline:1px solid var(--gold-soft);outline-offset:-9px}
+  .fin{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.42em;font-size:.8rem;color:var(--gold-pale);padding-left:.42em;margin:0 0 24px}
+  .credit-row{margin:0 0 20px}
+  .role{font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-soft);margin:0 0 5px;padding-left:.34em}
+  .who{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(1.45rem,6vw,2rem);line-height:1.2;margin:0}
+  .credits .letter{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;
+    font-size:clamp(1.18rem,5vw,1.5rem);line-height:1.5;color:#ece1c9;margin:26px auto 0;max-width:44ch}
+  .credits .sign{font-family:"Cormorant Garamond",serif;font-weight:700;
+    font-size:clamp(1.5rem,6.4vw,2.1rem);color:var(--gold-pale);margin:26px 0 0}
+  .credits.rolling .roll-inner{animation:roll 1.6s cubic-bezier(.22,.8,.3,1) both}
+  @keyframes roll{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.credits.rolling .roll-inner{animation:none}}
+  #petals{position:fixed;inset:0;pointer-events:none;z-index:8}
+  .again{margin-top:28px;background:none;border:1px solid var(--gold);color:var(--gold);
+    font-family:"Jost",sans-serif;font-size:.82rem;letter-spacing:.26em;text-transform:uppercase;
+    padding:.85rem 1.7rem .85rem 1.96rem;border-radius:999px;cursor:pointer;min-height:48px}
+  .again:hover{background:var(--gold);color:#fff}
+
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;max-width:760px;margin:0 auto;
+    padding:14px 58px calc(20px + var(--bottom))}
+  @media (max-width:560px){.nav{padding-left:36px;padding-right:36px}}
+  .dots{display:flex;gap:8px;align-items:center}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .3s ease}
+  .dots i.on{background:var(--gold);transform:scale(1.35)}
+  .btn{font-family:"Jost",sans-serif;font-size:.84rem;letter-spacing:.24em;text-transform:uppercase;
+    min-height:50px;padding:.8rem 1.6rem .8rem 1.84rem;border-radius:999px;cursor:pointer;transition:all .25s ease}
+  .btn-next{background:var(--ink);color:#f6f0e1;border:1px solid var(--ink);box-shadow:0 12px 26px rgba(42,37,28,.25)}
+  .btn-next:hover{background:var(--gold);border-color:var(--gold)}
+  .btn-next:disabled{opacity:.35;cursor:default;box-shadow:none}
+  .btn-back{background:rgba(255,253,244,.75);color:var(--ink-soft);border:1px solid var(--line)}
+  .btn-back:disabled{opacity:.38;cursor:default}
+</style>
+</head>
+<body>
+<div class="strip left" aria-hidden="true"></div>
+<div class="strip right" aria-hidden="true"></div>
+<button class="music-btn" id="musicBtn" type="button" aria-label="Play music" title="Music">♪</button>
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <!-- 1 · The ticket -->
+  <section class="scene active" data-scene>
+    <p class="act">Now Premiering</p>
+    <h1>A Classic Film<br /><span class="italic">for Ladybird</span> <span aria-hidden="true">🎀</span></h1>
+    <button class="ticket" id="ticketBtn" type="button" aria-label="Tap your cinema ticket to enter the premiere">
+      <span class="ticket-body">
+        <span class="ticket-main">
+          <span class="presents">The Birthday Premiere Presents</span>
+          <span class="film-title">The Ladybird<br />Birthday Special</span>
+          <span class="starring">starring <span class="cfg-name">Ladybird</span>, as herself</span>
+          <span class="showtime">
+            <span>Date <b class="cfg-date">22 December</b></span>
+            <span>Screen <b>One</b></span>
+            <span>Seat <b>Best in the house</b></span>
+          </span>
+        </span>
+        <span class="ticket-stub">
+          <span class="tstar" aria-hidden="true">★</span>
+          <span class="admit">ADMIT<br />ONE</span>
+          <span class="seat">Guest of<br />Honour</span>
+          <span class="tstar" aria-hidden="true">★</span>
+        </span>
+      </span>
+      <span class="stamp-admitted" aria-hidden="true">Admitted</span>
+    </button>
+    <p class="hint" id="ticketHint">Tap your ticket to enter</p>
+  </section>
+
+  <!-- 2 · Countdown leader -->
+  <section class="scene" data-scene>
+    <p class="act">The Projector Starts</p>
+    <h2>Quiet, please —<br /><span class="italic">the film is beginning</span></h2>
+    <button class="leader" id="leaderBtn" type="button" aria-label="Film countdown. Tap to replay the countdown.">
+      <span class="ring" aria-hidden="true"></span>
+      <span class="sweep" aria-hidden="true"></span>
+      <span class="num" id="leaderNum">3</span>
+      <span class="leader-word">Birthday Picture</span>
+    </button>
+    <p class="hint" id="leaderHint">Three… two… one…</p>
+  </section>
+
+  <!-- 3 · Film frames -->
+  <section class="scene" data-scene>
+    <p class="act">Scenes from the Film</p>
+    <h2>Every frame,<br /><span class="italic">a wish for you</span></h2>
+    <div class="reel">
+      <div class="holes" aria-hidden="true"></div>
+      <div class="frames">
+        <button class="frame-btn" type="button" data-wish="May your mornings arrive with light, and your days unfold gently.">
+          <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="240" fill="#f3ead2"/>
+            <circle cx="160" cy="128" r="42" fill="#e4cf96" stroke="#a8823c" stroke-width="2.5"/>
+            <g stroke="#a8823c" stroke-width="2.5" stroke-linecap="round">
+              <line x1="160" y1="62" x2="160" y2="44"/><line x1="102" y1="84" x2="90" y2="70"/>
+              <line x1="218" y1="84" x2="230" y2="70"/><line x1="80" y1="128" x2="62" y2="128"/>
+              <line x1="240" y1="128" x2="258" y2="128"/>
+            </g>
+            <path d="M0 178 Q80 140 160 172 T320 168 V240 H0 Z" fill="#e9dcba" stroke="#a8823c" stroke-width="2.5"/>
+            <path d="M0 205 Q100 172 200 200 T320 198 V240 H0 Z" fill="#d9c48c" stroke="#8a6c30" stroke-width="2.5"/>
+          </svg>
+          <span class="f-label">Scene 1 · Morning Light</span>
+        </button>
+        <button class="frame-btn" type="button" data-wish="May every door you knock on this year open kindly for you.">
+          <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="240" fill="#f3ead2"/>
+            <rect x="118" y="34" width="84" height="172" fill="#fffdf4" stroke="#8a6c30" stroke-width="3"/>
+            <rect x="132" y="50" width="56" height="62" fill="none" stroke="#a8823c" stroke-width="2.5"/>
+            <rect x="132" y="126" width="56" height="62" fill="none" stroke="#a8823c" stroke-width="2.5"/>
+            <circle cx="188" cy="122" r="5" fill="#a8823c"/>
+            <path d="M52 206 H268" stroke="#8a6c30" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#c9a961">
+              <path d="M74 66 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
+              <path d="M246 52 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
+            </g>
+          </svg>
+          <span class="f-label">Scene 2 · Open Doors</span>
+        </button>
+        <button class="frame-btn" type="button" data-wish="May your year shine bright, and your heart always stay at ease.">
+          <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="240" fill="#2e2a20"/>
+            <path d="M248 38 a38 38 0 1 0 27 64 a30 30 0 1 1 -27 -64 Z" fill="#e4cf96"/>
+            <g fill="#f2d98c">
+              <path d="M66 52 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 Z"/>
+              <path d="M140 92 l3.5 10 10 3.5 -10 3.5 -3.5 10 -3.5 -10 -10 -3.5 10 -3.5 Z"/>
+              <path d="M96 150 l3.5 10 10 3.5 -10 3.5 -3.5 10 -3.5 -10 -10 -3.5 10 -3.5 Z"/>
+              <path d="M222 140 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 Z"/>
+              <circle cx="178" cy="46" r="3"/><circle cx="52" cy="120" r="2.6"/><circle cx="278" cy="178" r="3"/>
+            </g>
+            <path d="M0 208 Q90 186 180 204 T320 202 V240 H0 Z" fill="#23201a"/>
+          </svg>
+          <span class="f-label">Scene 3 · Bright Stars</span>
+        </button>
+        <button class="frame-btn" type="button" data-wish="May laughter find you often — in the big moments and the small ones too.">
+          <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="240" fill="#f3ead2"/>
+            <g fill="#e4cf96" stroke="#a8823c" stroke-width="2.2">
+              <circle cx="160" cy="92" r="34"/>
+              <circle cx="104" cy="118" r="26"/><circle cx="216" cy="118" r="26"/>
+              <circle cx="128" cy="72" r="24"/><circle cx="192" cy="72" r="24"/>
+            </g>
+            <path d="M118 128 L142 208 H178 L202 128 Z" fill="#fffdf4" stroke="#8a6c30" stroke-width="2.5"/>
+            <path d="M138 132 L150 204 M160 134 V206 M182 132 L170 204" stroke="#c9a961" stroke-width="2.5" fill="none"/>
+            <g fill="#a8823c"><circle cx="140" cy="86" r="4"/><circle cx="182" cy="80" r="4"/><circle cx="160" cy="112" r="4"/></g>
+          </svg>
+          <span class="f-label">Scene 4 · Sweet Laughter</span>
+        </button>
+      </div>
+      <div class="holes" aria-hidden="true"></div>
+    </div>
+    <div class="subtitle" aria-live="polite">
+      <p id="subtitleText">Tap a frame — its subtitle will appear here.</p>
+    </div>
+  </section>
+
+  <!-- 4 · Main feature -->
+  <section class="scene" data-scene>
+    <p class="act">The Main Feature</p>
+    <h2>And now,<br /><span class="italic">the star of the film</span></h2>
+    <div class="screen-wrap">
+      <div class="marquee" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <button class="screen" id="screenBtn" type="button" aria-label="Cinema screen. Tap to open or close the curtains.">
+        <img src="images/ladybird.png" alt="Ladybird in a green dress holding a slice of birthday cake with a lit candle" />
+        <span class="curtain left" aria-hidden="true"></span>
+        <span class="curtain right" aria-hidden="true"></span>
+        <span class="screen-caption">Starring <span class="cfg-name">Ladybird</span> — one candle, one wish</span>
+      </button>
+      <p class="now-showing">Now Showing · <span class="cfg-date">22 December</span></p>
+    </div>
+    <p class="hint">Tap the screen to play with the curtains</p>
+  </section>
+
+  <!-- 5 · Intermission -->
+  <section class="scene" data-scene>
+    <p class="act">Intermission</p>
+    <h2>Popcorn break,<br /><span class="italic">birthday rules apply</span></h2>
+    <button class="popcorn-btn" id="popcornBtn" type="button" aria-label="Tap the popcorn for the next intermission notice">
+      <svg viewBox="0 0 260 280" aria-hidden="true">
+        <g fill="#e4cf96" stroke="#a8823c" stroke-width="2.4">
+          <circle cx="130" cy="66" r="34"/><circle cx="82" cy="88" r="28"/><circle cx="178" cy="88" r="28"/>
+          <circle cx="104" cy="48" r="26"/><circle cx="156" cy="48" r="26"/><circle cx="130" cy="96" r="28"/>
+        </g>
+        <g fill="#a8823c"><circle cx="112" cy="60" r="4.5"/><circle cx="152" cy="56" r="4.5"/><circle cx="132" cy="88" r="4.5"/></g>
+        <path d="M56 112 L76 258 H184 L204 112 Z" fill="#fffdf4" stroke="#8a6c30" stroke-width="3"/>
+        <path d="M92 112 L102 258 M130 112 V258 M168 112 L158 258" stroke="#c9a961" stroke-width="4" fill="none"/>
+        <circle cx="130" cy="184" r="27" fill="#f8f2de" stroke="#a8823c" stroke-width="2.5"/>
+        <text x="130" y="193" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="21" fill="#a8823c">★</text>
+      </svg>
+    </button>
+    <div class="inter-card" aria-live="polite">
+      <p class="notice">Official Intermission Notice</p>
+      <p class="wish" id="interWish">The birthday girl gets the biggest slice today. There will be no appeals.</p>
+    </div>
+    <p class="hint">Tap the popcorn for the next notice</p>
+  </section>
+
+  <!-- 6 · Finale credits -->
+  <section class="scene" data-scene>
+    <p class="act">Finale</p>
+    <h2>The credits<br /><span class="italic">roll for you</span></h2>
+    <div class="credits" id="creditsBox">
+      <div class="roll-inner">
+        <p class="fin">— The End —</p>
+        <div class="credit-row">
+          <p class="role">Starring</p>
+          <p class="who"><span class="cfg-name">Ladybird</span> 🎀</p>
+        </div>
+        <div class="credit-row">
+          <p class="role">In the Role Of</p>
+          <p class="who">A Truly Wonderful Sister</p>
+        </div>
+        <div class="credit-row">
+          <p class="role">Premiered</p>
+          <p class="who cfg-date">22 December</p>
+        </div>
+        <p class="letter">Happy birthday, <span class="cfg-name">Ladybird</span>. May the year ahead be as kind to you as you are to everyone around you — good health, bright days, and every reason to smile. Today, and always.</p>
+        <p class="sign" id="signOff">Best wishes by Hafiz</p>
+      </div>
+    </div>
+    <button class="again" id="againBtn" type="button">Watch it again</button>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Film scenes">
+  <button class="btn btn-back" id="backBtn" type="button" disabled>Back</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="btn btn-next" id="nextBtn" type="button" disabled>Next</button>
+</nav>
+
+<script>
+/* ================= EDIT HERE CONFIG ================= */
+var CONFIG = {
+  name: "Ladybird",
+  date: "22 December",
+  signOff: "Best wishes by Hafiz"
+};
+/* ==================================================== */
+
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".cfg-name"), function (el) { el.textContent = CONFIG.name; });
+  Array.prototype.forEach.call(document.querySelectorAll(".cfg-date"), function (el) { el.textContent = CONFIG.date; });
+  document.getElementById("signOff").textContent = CONFIG.signOff;
+  document.title = "A Classic Film for " + CONFIG.name;
+
+  var scenes = Array.prototype.slice.call(document.querySelectorAll("[data-scene]"));
+  var dotsBox = document.getElementById("dots");
+  var nextBtn = document.getElementById("nextBtn");
+  var backBtn = document.getElementById("backBtn");
+  var current = 0;
+  var entered = false;
+  var finaleShown = false;
+
+  scenes.forEach(function (_, i) {
+    var d = document.createElement("i");
+    if (i === 0) d.className = "on";
+    dotsBox.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+
+  function show(i) {
+    current = Math.max(0, Math.min(scenes.length - 1, i));
+    scenes.forEach(function (s, k) { s.classList.toggle("active", k === current); });
+    dots.forEach(function (d, k) { d.classList.toggle("on", k === current); });
+    backBtn.disabled = current === 0;
+    nextBtn.textContent = current === scenes.length - 1 ? "Finish" : "Next";
+    nextBtn.disabled = current === 0 && !entered;
+    window.scrollTo(0, 0);
+    if (current === 1) runCountdown();
+    if (current === 3) openCurtainsSoon();
+    if (current === scenes.length - 1) {
+      var box = document.getElementById("creditsBox");
+      box.classList.remove("rolling");
+      void box.offsetWidth;
+      box.classList.add("rolling");
+      if (!finaleShown) { finaleShown = true; setTimeout(launchPetals, 650); }
+    }
+  }
+  nextBtn.addEventListener("click", function () {
+    if (current === scenes.length - 1) { finaleShown = false; show(0); return; }
+    show(current + 1);
+  });
+  backBtn.addEventListener("click", function () { show(current - 1); });
+  document.getElementById("againBtn").addEventListener("click", function () {
+    finaleShown = false;
+    launchPetals();
+    setTimeout(function () { show(0); }, 500);
+  });
+
+  /* audio */
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, when, dur, vol, dest) {
+    var out = dest || audioCtx.destination;
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(vol, when + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(gain); gain.connect(out);
+    osc.start(when); osc.stop(when + dur + 0.05);
+    var harm = audioCtx.createOscillator(), hg = audioCtx.createGain();
+    harm.type = "triangle"; harm.frequency.value = freq * 2;
+    hg.gain.setValueAtTime(vol * 0.35, when);
+    hg.gain.exponentialRampToValueAtTime(0.0001, when + dur * 0.6);
+    harm.connect(hg); hg.connect(out);
+    harm.start(when); harm.stop(when + dur);
+  }
+  function blip(freq) { if (ensureAudio()) tone(freq, audioCtx.currentTime, 0.7, 0.05); }
+
+  /* background waltz */
+  var musicTimer = null, playing = false;
+  var musicGain = null, musicSession = 0;
+  var musicBtn = document.getElementById("musicBtn");
+  var WALTZ = [
+    [130.81, 261.63, 329.63], [174.61, 261.63, 349.23],
+    [130.81, 261.63, 392.00], [196.00, 246.94, 392.00],
+    [130.81, 261.63, 329.63], [174.61, 220.00, 349.23],
+    [196.00, 246.94, 293.66], [130.81, 261.63, 329.63]
+  ];
+  function scheduleWaltz(session, gainNode) {
+    if (!playing || session !== musicSession) return;
+    var beat = 0.62, t = audioCtx.currentTime + 0.08;
+    WALTZ.forEach(function (bar) {
+      tone(bar[0], t, beat * 1.8, 0.07, gainNode);
+      tone(bar[1], t + beat, beat * 1.4, 0.045, gainNode);
+      tone(bar[2], t + beat * 2, beat * 1.4, 0.045, gainNode);
+      t += beat * 3;
+    });
+    if (musicTimer) clearTimeout(musicTimer);
+    musicTimer = setTimeout(function () { scheduleWaltz(session, gainNode); },
+      WALTZ.length * beat * 3 * 1000 + 400);
+  }
+  function startMusic() {
+    if (playing || !ensureAudio()) return;
+    playing = true;
+    musicSession++;
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = 1;
+    musicGain.connect(audioCtx.destination);
+    musicBtn.classList.add("playing");
+    musicBtn.setAttribute("aria-label", "Pause music");
+    scheduleWaltz(musicSession, musicGain);
+  }
+  function stopMusic() {
+    playing = false;
+    musicSession++;
+    musicBtn.classList.remove("playing");
+    musicBtn.setAttribute("aria-label", "Play music");
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+    if (musicGain) {
+      var oldGain = musicGain;
+      musicGain = null;
+      var now = audioCtx ? audioCtx.currentTime : 0;
+      oldGain.gain.cancelScheduledValues(now);
+      oldGain.gain.setValueAtTime(oldGain.gain.value, now);
+      oldGain.gain.linearRampToValueAtTime(0, now + 0.04);
+      setTimeout(function () { try { oldGain.disconnect(); } catch (e) {} }, 80);
+    }
+  }
+  musicBtn.addEventListener("click", function () { playing ? stopMusic() : startMusic(); });
+
+  /* scene 1 ticket */
+  var ticketBtn = document.getElementById("ticketBtn");
+  ticketBtn.addEventListener("click", function () {
+    if (entered) { show(1); return; }
+    entered = true;
+    ticketBtn.classList.add("entered");
+    document.getElementById("ticketHint").textContent = "Enjoy the film, " + CONFIG.name;
+    nextBtn.disabled = false;
+    startMusic();
+    blip(659.25);
+    setTimeout(function () { if (current === 0) show(1); }, 1150);
+  });
+
+  /* scene 2 countdown */
+  var leaderBtn = document.getElementById("leaderBtn");
+  var leaderNum = document.getElementById("leaderNum");
+  var leaderHint = document.getElementById("leaderHint");
+  var countdownTimers = [];
+  function runCountdown() {
+    countdownTimers.forEach(clearTimeout);
+    countdownTimers = [];
+    leaderBtn.classList.add("counting");
+    leaderHint.textContent = "Three… two… one…";
+    [3, 2, 1].forEach(function (n, i) {
+      countdownTimers.push(setTimeout(function () {
+        leaderNum.textContent = n;
+        leaderNum.classList.remove("pop");
+        void leaderNum.offsetWidth;
+        leaderNum.classList.add("pop");
+        if (audioCtx) tone(440 + (3 - n) * 110, audioCtx.currentTime, 0.35, 0.05);
+      }, i * 1000));
+    });
+    countdownTimers.push(setTimeout(function () {
+      leaderBtn.classList.remove("counting");
+      leaderNum.textContent = "★";
+      leaderNum.classList.remove("pop");
+      void leaderNum.offsetWidth;
+      leaderNum.classList.add("pop");
+      leaderHint.textContent = "The film has begun — tap Next";
+      if (audioCtx) {
+        tone(523.25, audioCtx.currentTime, 0.9, 0.07);
+        tone(659.25, audioCtx.currentTime + 0.15, 1.1, 0.07);
+      }
+    }, 3000));
+  }
+  leaderBtn.addEventListener("click", runCountdown);
+
+  /* scene 3 frames */
+  var subtitleText = document.getElementById("subtitleText");
+  var seenCount = 0;
+  Array.prototype.forEach.call(document.querySelectorAll(".frame-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      if (!btn.classList.contains("seen")) { btn.classList.add("seen"); seenCount++; }
+      subtitleText.textContent = "“" + btn.getAttribute("data-wish") + "”" +
+        (seenCount === 4 ? "  —  all four scenes enjoyed." : "");
+      subtitleText.classList.remove("swap");
+      void subtitleText.offsetWidth;
+      subtitleText.classList.add("swap");
+      blip(587.33);
+    });
+  });
+
+  /* scene 4 curtains */
+  var screenBtn = document.getElementById("screenBtn");
+  var curtainTimer = null;
+  function openCurtainsSoon() {
+    screenBtn.classList.remove("open");
+    if (curtainTimer) clearTimeout(curtainTimer);
+    curtainTimer = setTimeout(function () {
+      if (current === 3) screenBtn.classList.add("open");
+    }, 650);
+  }
+  screenBtn.addEventListener("click", function () {
+    screenBtn.classList.toggle("open");
+    blip(screenBtn.classList.contains("open") ? 659.25 : 523.25);
+  });
+
+  /* scene 5 popcorn */
+  var NOTICES = [
+    "The birthday girl gets the biggest slice today. There will be no appeals.",
+    "Official notice: " + CONFIG.name + " is excused from all chores today. The management has decided.",
+    "Popcorn tastes better on birthdays. This is a scientifically proven sister fact.",
+    "Reminder: compliments for the birthday girl are unlimited and strongly encouraged."
+  ];
+  var noticeIndex = 0;
+  var popcornBtn = document.getElementById("popcornBtn");
+  var interWish = document.getElementById("interWish");
+  popcornBtn.addEventListener("click", function () {
+    noticeIndex = (noticeIndex + 1) % NOTICES.length;
+    interWish.textContent = NOTICES[noticeIndex];
+    interWish.classList.remove("swap");
+    void interWish.offsetWidth;
+    interWish.classList.add("swap");
+    popcornBtn.classList.remove("shake");
+    void popcornBtn.offsetWidth;
+    popcornBtn.classList.add("shake");
+    popKernels();
+    blip(783.99);
+  });
+  function popKernels() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (var i = 0; i < 9; i++) {
+      (function () {
+        var k = document.createElement("span");
+        k.className = "kernel";
+        popcornBtn.appendChild(k);
+        var dx = -110 + Math.random() * 220;
+        var dy = -90 - Math.random() * 110;
+        var rot = -160 + Math.random() * 320;
+        k.animate([
+          { transform: "translate(-50%,0) rotate(0deg)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + dx + "px)," + dy + "px) rotate(" + rot + "deg)", opacity: 1, offset: 0.55 },
+          { transform: "translate(calc(-50% + " + (dx * 1.25) + "px),60px) rotate(" + (rot * 1.6) + "deg)", opacity: 0 }
+        ], { duration: 950 + Math.random() * 350, easing: "cubic-bezier(.2,.7,.3,1)" })
+        .onfinish = function () { k.remove(); };
+      })();
+    }
+  }
+
+  /* gold petals */
+  var canvas = document.getElementById("petals"), ctx = canvas.getContext("2d");
+  var pieces = [], raf = null;
+  function sizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", sizeCanvas); sizeCanvas();
+  function launchPetals() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#a8823c", "#c9a961", "#e4cf96", "#2a251c", "#fffdf4"];
+    for (var i = 0; i < 120; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.35,
+        r: 4 + Math.random() * 6,
+        vy: 1.1 + Math.random() * 1.9, vx: -0.7 + Math.random() * 1.4,
+        rot: Math.random() * Math.PI, vr: -0.05 + Math.random() * 0.1,
+        sway: Math.random() * Math.PI * 2,
+        color: colors[i % colors.length]
+      });
+    }
+    if (!raf) tick();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces = pieces.filter(function (p) { return p.y < canvas.height + 30; });
+    pieces.forEach(function (p) {
+      p.sway += 0.03;
+      p.x += p.vx + Math.sin(p.sway) * 0.9; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    raf = pieces.length ? requestAnimationFrame(tick) : (ctx.clearRect(0, 0, canvas.width, canvas.height), null);
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>
